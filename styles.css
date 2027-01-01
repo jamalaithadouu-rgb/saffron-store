@@ -1559,3 +1559,48 @@ a {
     display: none;
   }
 }
+
+/* Floating WhatsApp Button */
+.floating-wa {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 35;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 18px 10px 14px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, #25D366 0%, #169C4B 100%);
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 10px 26px rgba(22, 156, 75, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease);
+}
+
+.floating-wa:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 32px rgba(22, 156, 75, 0.42);
+}
+
+.floating-wa-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+@media (max-width: 760px) {
+  .floating-wa {
+    left: 14px;
+    bottom: 14px;
+    padding: 0;
+    width: 54px;
+    height: 54px;
+    justify-content: center;
+  }
+  .floating-wa-label {
+    display: none;
+  }
+}

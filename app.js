@@ -1010,6 +1010,11 @@
     if (STORE_CONFIG.whatsappNumber) {
       const cleanWa = String(STORE_CONFIG.whatsappNumber).replace(/[^\d]/g, '');
       setText('footer-whatsapp', `واتساب: +${cleanWa}`);
+      const waFloat = document.getElementById('floating-whatsapp');
+      if (waFloat && cleanWa) {
+        const msg = encodeURIComponent(`السلام عليكم، بغيت نستفسر على منتجات ${STORE_CONFIG.brandName || 'ذهب تالوين'}`);
+        waFloat.href = `https://wa.me/${cleanWa}?text=${msg}`;
+      }
     }
     if (STORE_CONFIG.email) setText('footer-email', STORE_CONFIG.email);
 
