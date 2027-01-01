@@ -191,7 +191,9 @@
       'cfg-shippingFee': c.shippingFee ?? 25,
       'cfg-freeShippingThreshold': c.freeShippingThreshold ?? 300,
       'cfg-promoCode': c.promoCode || '',
-      'cfg-promoDiscountPct': Math.round((c.promoDiscountRate ?? 0.1) * 100)
+      'cfg-promoDiscountPct': Math.round((c.promoDiscountRate ?? 0.1) * 100),
+      'cfg-facebookUrl': c.facebookUrl || '',
+      'cfg-fbPixelId': c.fbPixelId || ''
     };
     Object.entries(map).forEach(([id, val]) => {
       const el = document.getElementById(id);
@@ -781,7 +783,9 @@
       ['cfg-shippingFee', 'shippingFee', v => Math.max(0, Number(v || 0))],
       ['cfg-freeShippingThreshold', 'freeShippingThreshold', v => Math.max(0, Number(v || 0))],
       ['cfg-promoCode', 'promoCode', v => v.trim().toUpperCase()],
-      ['cfg-promoDiscountPct', 'promoDiscountRate', v => Math.min(0.9, Math.max(0, Number(v || 0) / 100))]
+      ['cfg-promoDiscountPct', 'promoDiscountRate', v => Math.min(0.9, Math.max(0, Number(v || 0) / 100))],
+      ['cfg-facebookUrl', 'facebookUrl', v => v.trim()],
+      ['cfg-fbPixelId', 'fbPixelId', v => v.replace(/[^\d]/g, '')]
     ];
 
     cfgFields.forEach(([elId, key, transform]) => {

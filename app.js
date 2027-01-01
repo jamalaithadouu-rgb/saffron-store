@@ -14,8 +14,46 @@
     promoDiscountRate: 0.10,
     whatsappNumber: '212600000000', // عدّل الرقم برقم الواتساب الحقيقي ديالك
     email: 'contact@taliouinegold.ma',
-    location: 'تالوين، إقليم تارودانت، المغرب'
+    location: 'تالوين، إقليم تارودانت، المغرب',
+    facebookUrl: '',
+    fbPixelId: ''
   };
+
+  let initializedPixelId = '';
+
+  function initMetaPixel(pixelId) {
+    const cleanId = String(pixelId || '').replace(/[^\d]/g, '');
+    if (!cleanId || initializedPixelId === cleanId) return;
+    initializedPixelId = cleanId;
+    if (!window.fbq) {
+      /* eslint-disable */
+      !(function (f, b, e, v, n, t, s) {
+        if (f.fbq) return;
+        n = f.fbq = function () {
+          n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
+        };
+        if (!f._fbq) f._fbq = n;
+        n.push = n;
+        n.loaded = !0;
+        n.version = '2.0';
+        n.queue = [];
+        t = b.createElement(e);
+        t.async = !0;
+        t.src = v;
+        s = b.getElementsByTagName(e)[0];
+        s.parentNode.insertBefore(t, s);
+      })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+      /* eslint-enable */
+    }
+    window.fbq('init', cleanId);
+    window.fbq('track', 'PageView');
+  }
+
+  function trackFbEvent(eventName, params) {
+    if (typeof window.fbq === 'function' && initializedPixelId) {
+      window.fbq('track', eventName, params || {});
+    }
+  }
 
   // Can be overridden by window.__SAFFRON_IMAGES__ in the self-contained preview artifact
   const IMG = window.__SAFFRON_IMAGES__ || {
@@ -543,6 +581,13 @@
     saveCart();
     renderCart();
     showToast(`تضاف "${product.title}" للسلة`);
+    trackFbEvent('AddToCart', {
+      content_name: product.title,
+      content_ids: [product.id],
+      content_type: 'product',
+      value: variant.price * qty,
+      currency: 'MAD'
+    });
   }
 
   function updateQty(key, delta) {
@@ -795,6 +840,7 @@
     closeAllOverlays();
     document.getElementById('backdrop')?.classList.add('open');
     document.getElementById('checkout-modal')?.classList.add('open');
+    trackFbEvent('InitiateCheckout', { value: total, currency: 'MAD' });
   }
 
   function handleCheckoutSubmit(e) {
@@ -825,6 +871,7 @@
     errEl.textContent = '';
 
     const { total, shipping, discount } = calcTotals();
+    trackFbEvent('Purchase', { value: total, currency: 'MAD' });
     const orderRef = 'TG-' + Math.floor(1000 + Math.random() * 9000);
     const lines = cart.map(i => `• ${i.title} (${i.variantLabel}) × ${i.qty} = ${fmt(i.price * i.qty)} د.م`).join('\n');
     const waText = [
@@ -1017,6 +1064,22 @@
       }
     }
     if (STORE_CONFIG.email) setText('footer-email', STORE_CONFIG.email);
+
+    const fbItem = document.getElementById('footer-facebook-item');
+    const fbLink = document.getElementById('footer-facebook-link');
+    const rawFb = String(STORE_CONFIG.facebookUrl || '').trim();
+    if (fbItem && fbLink) {
+      if (/^https?:\/\//i.test(rawFb)) {
+        fbLink.href = rawFb;
+        fbItem.style.display = 'list-item';
+      } else {
+        fbItem.style.display = 'none';
+      }
+    }
+
+    if (STORE_CONFIG.fbPixelId) {
+      initMetaPixel(STORE_CONFIG.fbPixelId);
+    }
 
     const promoInput = document.getElementById('promo-input');
     if (promoInput) promoInput.placeholder = `كود الخصم (${STORE_CONFIG.promoCode})`;

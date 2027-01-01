@@ -9,7 +9,9 @@
     "promoDiscountRate": 0.1,
     "whatsappNumber": "212600000000",
     "email": "contact@taliouinegold.ma",
-    "location": "تالوين، إقليم تارودانت، المغرب"
+    "location": "تالوين، إقليم تارودانت، المغرب",
+    "facebookUrl": "",
+    "fbPixelId": ""
   },
   "products": [
     {
