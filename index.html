@@ -12,8 +12,8 @@
 </head>
 <body>
   <!-- Announcement Bar -->
-  <div class="announcement">
-    توصيل مجاني لجميع مدن المغرب فوق <strong>300 د.م</strong> • الدفع عند الاستلام • خصم 10% بكود <span class="promo-pill">TALIOUINE10</span>
+  <div class="announcement" id="announcement-bar">
+    توصيل مجاني لجميع مدن المغرب فوق <strong id="ann-threshold">300 د.م</strong> • الدفع عند الاستلام • خصم <span id="ann-discount">10%</span> بكود <span class="promo-pill" id="ann-promo">TALIOUINE10</span>
   </div>
 
   <!-- Header -->
@@ -27,8 +27,8 @@
           </svg>
         </span>
         <span class="brand-text">
-          <span class="brand-name">ذهب تالوين</span>
-          <span class="brand-sub">زعفران حر 100%</span>
+          <span class="brand-name" id="brand-name">ذهب تالوين</span>
+          <span class="brand-sub" id="brand-sub">زعفران حر 100%</span>
         </span>
       </a>
 
@@ -114,7 +114,7 @@
           </span>
           <div>
             <strong>توصيل لجميع المدن</strong>
-            <span>مجاني ابتداءً من 300 د.م</span>
+            <span id="trust-free-shipping">مجاني ابتداءً من 300 د.م</span>
           </div>
         </div>
         <div class="trust-item">
@@ -250,7 +250,7 @@
     <div class="container">
       <div class="footer-grid">
         <div>
-          <div class="footer-brand-name">ذهب تالوين</div>
+          <div class="footer-brand-name" id="footer-brand-name">ذهب تالوين</div>
           <p class="footer-about">متجر متخصص في الزعفران الحر المغربي الأصيل من تالوين، بجودة مختبرية عالية وتوصيل مضمون لجميع مدن المملكة.</p>
         </div>
         <div class="footer-col">
@@ -266,7 +266,7 @@
           <h4>الشحن والدفع</h4>
           <ul>
             <li>التوصيل: 24–48 ساعة</li>
-            <li>توصيل مجاني فوق 300 د.م</li>
+            <li id="footer-free-shipping">توصيل مجاني فوق 300 د.م</li>
             <li>الدفع عند الاستلام متاح</li>
             <li>ضمان استرجاع خلال 7 أيام</li>
           </ul>
@@ -274,15 +274,18 @@
         <div class="footer-col">
           <h4>تواصل معنا</h4>
           <ul>
-            <li>الموقع: تالوين، إقليم تارودانت، المغرب</li>
-            <li dir="ltr" style="text-align:right;">واتساب: +212 6 00 00 00 00</li>
-            <li dir="ltr" style="text-align:right;">contact@taliouinegold.ma</li>
+            <li id="footer-location">الموقع: تالوين، إقليم تارودانت، المغرب</li>
+            <li id="footer-whatsapp" dir="ltr" style="text-align:right;">واتساب: +212 6 00 00 00 00</li>
+            <li id="footer-email" dir="ltr" style="text-align:right;">contact@taliouinegold.ma</li>
           </ul>
         </div>
       </div>
       <div class="footer-bottom">
-        <span>© 2026 ذهب تالوين — جميع الحقوق محفوظة.</span>
-        <span>مصمّم للعمل مجاناً دون الحاجة لمنصات مدفوعة.</span>
+        <span>© 2026 <span id="footer-copy-brand">ذهب تالوين</span> — جميع الحقوق محفوظة.</span>
+        <span>
+          مصمّم للعمل مجاناً دون الحاجة لمنصات مدفوعة •
+          <a href="admin.html" style="text-decoration:underline;color:#E7BF71;">إدارة المنتجات والأثمنة</a>
+        </span>
       </div>
     </div>
   </footer>
@@ -307,7 +310,7 @@
         <button type="submit" class="btn btn-secondary btn-sm">تطبيق</button>
       </form>
       <div class="summary-row"><span>المجموع الفرعي</span><strong id="cart-subtotal">0 د.م</strong></div>
-      <div class="summary-row discount" id="discount-row" style="display:none;"><span>الخصم (10%)</span><strong id="cart-discount">0 د.م</strong></div>
+      <div class="summary-row discount" id="discount-row" style="display:none;"><span id="cart-discount-label">الخصم (10%)</span><strong id="cart-discount">0 د.م</strong></div>
       <div class="summary-row"><span>التوصيل</span><strong id="cart-shipping">0 د.م</strong></div>
       <div class="summary-row total"><span>الإجمالي عند الاستلام</span><strong id="cart-total">0 د.م</strong></div>
       <button type="button" class="btn btn-primary btn-block" id="open-checkout-btn">إتمام الطلب — الدفع عند الاستلام</button>

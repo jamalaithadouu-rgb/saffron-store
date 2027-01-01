@@ -4,14 +4,17 @@
    ========================================================================== */
 
 (function () {
-  const STORE_CONFIG = {
+  let STORE_CONFIG = {
     brandName: 'ذهب تالوين',
+    brandSubtitle: 'زعفران حر 100%',
     currency: 'د.م',
     shippingFee: 25,
     freeShippingThreshold: 300,
     promoCode: 'TALIOUINE10',
     promoDiscountRate: 0.10,
-    whatsappNumber: '212600000000' // عدّل الرقم برقم الواتساب الحقيقي ديالك
+    whatsappNumber: '212600000000', // عدّل الرقم برقم الواتساب الحقيقي ديالك
+    email: 'contact@taliouinegold.ma',
+    location: 'تالوين، إقليم تارودانت، المغرب'
   };
 
   // Can be overridden by window.__SAFFRON_IMAGES__ in the self-contained preview artifact
@@ -25,7 +28,25 @@
     harvest: 'assets/harvest.jpg'
   };
 
-  const PRODUCTS = [
+  function resolveImage(path) {
+    if (!path) return IMG.negin;
+    if (window.__SAFFRON_IMAGES__) {
+      const m = String(path).match(/assets\/([a-z0-9_-]+)\./i);
+      if (m && IMG[m[1]]) return IMG[m[1]];
+    }
+    return path;
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  let PRODUCTS = [
     {
       id: 'negin-taliouine',
       title: 'زعفران تالوين الحر — فئة نغين',
@@ -342,21 +363,22 @@
     if (!grid) return;
 
     let list = PRODUCTS.filter(p => {
+      if (p.visible === false) return false;
       const catOk = activeCategory === 'all' || p.category === activeCategory;
       const q = searchQuery.trim().toLowerCase();
       const qOk = !q ||
-        p.title.toLowerCase().includes(q) ||
-        p.shortDesc.toLowerCase().includes(q) ||
-        p.origin.toLowerCase().includes(q);
+        (p.title || '').toLowerCase().includes(q) ||
+        (p.shortDesc || '').toLowerCase().includes(q) ||
+        (p.origin || '').toLowerCase().includes(q);
       return catOk && qOk;
     });
 
     if (sortBy === 'price-asc') {
-      list = [...list].sort((a, b) => a.variants[0].price - b.variants[0].price);
+      list = [...list].sort((a, b) => (a.variants[0]?.price || 0) - (b.variants[0]?.price || 0));
     } else if (sortBy === 'price-desc') {
-      list = [...list].sort((a, b) => b.variants[0].price - a.variants[0].price);
+      list = [...list].sort((a, b) => (b.variants[0]?.price || 0) - (a.variants[0]?.price || 0));
     } else if (sortBy === 'rating') {
-      list = [...list].sort((a, b) => b.rating - a.rating);
+      list = [...list].sort((a, b) => (b.rating || 0) - (a.rating || 0));
     }
 
     if (list.length === 0) {
@@ -381,35 +403,38 @@
     grid.innerHTML = list.map(p => {
       const activeVar = getVariant(p, selectedVariants[p.id]);
       const badgeCls = p.badgeType === 'crimson' ? 'crimson' : p.badgeType === 'gold' ? 'gold' : '';
+      const imgSrc = resolveImage(p.image);
+      const ratingVal = Number(p.rating || 5).toFixed(1);
+      const reviewsVal = Number(p.reviews || 0);
       return `
-        <article class="product-card" data-product-id="${p.id}">
-          <div class="product-media" data-quickview="${p.id}">
-            <img src="${p.image}" alt="${p.title}" loading="lazy" />
-            <span class="product-badge ${badgeCls}">${p.badge}</span>
-            <button type="button" class="quick-view-chip" data-quickview="${p.id}">عرض التفاصيل</button>
+        <article class="product-card" data-product-id="${escapeHtml(p.id)}">
+          <div class="product-media" data-quickview="${escapeHtml(p.id)}">
+            <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(p.title)}" loading="lazy" />
+            ${p.badge ? `<span class="product-badge ${badgeCls}">${escapeHtml(p.badge)}</span>` : ''}
+            <button type="button" class="quick-view-chip" data-quickview="${escapeHtml(p.id)}">عرض التفاصيل</button>
           </div>
           <div class="product-body">
             <div class="product-meta">
-              <span>${p.origin}</span>
-              <span class="product-rating">★ ${p.rating.toFixed(1)} (${p.reviews})</span>
+              <span>${escapeHtml(p.origin)}</span>
+              <span class="product-rating">★ ${ratingVal} (${reviewsVal})</span>
             </div>
-            <h3 class="product-title">${p.title}</h3>
-            <p class="product-desc">${p.shortDesc}</p>
+            <h3 class="product-title">${escapeHtml(p.title)}</h3>
+            <p class="product-desc">${escapeHtml(p.shortDesc)}</p>
             <div class="variant-row" role="group" aria-label="اختر الوزن">
-              ${p.variants.map(v => `
+              ${(p.variants || []).map(v => `
                 <button type="button"
                   class="variant-pill ${v.id === activeVar.id ? 'active' : ''}"
-                  data-pid="${p.id}"
-                  data-vid="${v.id}">${v.label}</button>
+                  data-pid="${escapeHtml(p.id)}"
+                  data-vid="${escapeHtml(v.id)}">${escapeHtml(v.label)}</button>
               `).join('')}
             </div>
             <div class="product-footer">
               <div class="price-block">
                 <span class="price-current">${fmt(activeVar.price)}</span>
-                <span class="price-currency">${STORE_CONFIG.currency}</span>
-                ${activeVar.oldPrice ? `<span class="price-old">${fmt(activeVar.oldPrice)} ${STORE_CONFIG.currency}</span>` : ''}
+                <span class="price-currency">${escapeHtml(STORE_CONFIG.currency)}</span>
+                ${activeVar.oldPrice ? `<span class="price-old">${fmt(activeVar.oldPrice)} ${escapeHtml(STORE_CONFIG.currency)}</span>` : ''}
               </div>
-              <button type="button" class="add-btn" data-add="${p.id}">
+              <button type="button" class="add-btn" data-add="${escapeHtml(p.id)}">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
                 <span>أضف للسلة</span>
               </button>
@@ -511,7 +536,7 @@
         title: product.title,
         variantLabel: variant.label,
         price: variant.price,
-        image: product.image,
+        image: resolveImage(product.image),
         qty
       });
     }
@@ -544,13 +569,13 @@
     const shipFill = document.getElementById('shipping-fill');
     if (shipText && shipFill) {
       if (subtotal === 0) {
-        shipText.innerHTML = `توصيل مجاني لجميع مدن المغرب ابتداءً من <strong>${STORE_CONFIG.freeShippingThreshold} ${STORE_CONFIG.currency}</strong>`;
+        shipText.innerHTML = `توصيل مجاني لجميع مدن المغرب ابتداءً من <strong>${STORE_CONFIG.freeShippingThreshold} ${escapeHtml(STORE_CONFIG.currency)}</strong>`;
         shipFill.style.width = '0%';
       } else if (remainingFree === 0) {
         shipText.innerHTML = `<strong>مبروك!</strong> ربحتي التوصيل المجاني لطلبك.`;
         shipFill.style.width = '100%';
       } else {
-        shipText.innerHTML = `زيد غير <strong>${fmt(remainingFree)} ${STORE_CONFIG.currency}</strong> باش تستافد من التوصيل المجاني!`;
+        shipText.innerHTML = `زيد غير <strong>${fmt(remainingFree)} ${escapeHtml(STORE_CONFIG.currency)}</strong> باش تستافد من التوصيل المجاني!`;
         shipFill.style.width = `${freePct}%`;
       }
     }
@@ -568,18 +593,18 @@
     } else {
       body.innerHTML = cart.map(item => `
         <div class="cart-item">
-          <img src="${item.image}" alt="${item.title}" />
+          <img src="${escapeHtml(resolveImage(item.image))}" alt="${escapeHtml(item.title)}" />
           <div>
-            <h4 class="cart-item-title">${item.title}</h4>
-            <div class="cart-item-variant">${item.variantLabel} • ${fmt(item.price)} ${STORE_CONFIG.currency}</div>
+            <h4 class="cart-item-title">${escapeHtml(item.title)}</h4>
+            <div class="cart-item-variant">${escapeHtml(item.variantLabel)} • ${fmt(item.price)} ${escapeHtml(STORE_CONFIG.currency)}</div>
             <div class="cart-item-row">
               <div class="qty-control">
-                <button type="button" data-qty-dec="${item.key}" aria-label="إنقاص">−</button>
+                <button type="button" data-qty-dec="${escapeHtml(item.key)}" aria-label="إنقاص">−</button>
                 <span>${item.qty}</span>
-                <button type="button" data-qty-inc="${item.key}" aria-label="زيادة">+</button>
+                <button type="button" data-qty-inc="${escapeHtml(item.key)}" aria-label="زيادة">+</button>
               </div>
-              <strong>${fmt(item.price * item.qty)} ${STORE_CONFIG.currency}</strong>
-              <button type="button" class="remove-item" data-remove="${item.key}">حذف</button>
+              <strong>${fmt(item.price * item.qty)} ${escapeHtml(STORE_CONFIG.currency)}</strong>
+              <button type="button" class="remove-item" data-remove="${escapeHtml(item.key)}">حذف</button>
             </div>
           </div>
         </div>
@@ -589,12 +614,14 @@
     const subEl = document.getElementById('cart-subtotal');
     const shipEl = document.getElementById('cart-shipping');
     const discRow = document.getElementById('discount-row');
+    const discLabel = document.getElementById('cart-discount-label');
     const discEl = document.getElementById('cart-discount');
     const totEl = document.getElementById('cart-total');
     const checkoutBtn = document.getElementById('open-checkout-btn');
 
     if (subEl) subEl.textContent = `${fmt(subtotal)} ${STORE_CONFIG.currency}`;
-    if (shipEl) shipEl.textContent = shipping === 0 ? (subtotal === 0 ? '0 د.م' : 'مجاني') : `${fmt(shipping)} ${STORE_CONFIG.currency}`;
+    if (shipEl) shipEl.textContent = shipping === 0 ? (subtotal === 0 ? `0 ${STORE_CONFIG.currency}` : 'مجاني') : `${fmt(shipping)} ${STORE_CONFIG.currency}`;
+    if (discLabel) discLabel.textContent = `الخصم (${Math.round(STORE_CONFIG.promoDiscountRate * 100)}%)`;
     if (discRow && discEl) {
       discRow.style.display = discount > 0 ? 'flex' : 'none';
       discEl.textContent = `− ${fmt(discount)} ${STORE_CONFIG.currency}`;
@@ -628,30 +655,32 @@
 
     function drawQV() {
       const v = getVariant(p, activeVid);
+      const ratingVal = Number(p.rating || 5).toFixed(1);
+      const reviewsVal = Number(p.reviews || 0);
       body.innerHTML = `
         <div class="quickview-grid">
-          <img src="${p.image}" alt="${p.title}" />
+          <img src="${escapeHtml(resolveImage(p.image))}" alt="${escapeHtml(p.title)}" />
           <div>
             <div class="product-meta" style="margin-bottom:4px;">
-              <span>${p.origin}</span>
-              <span class="product-rating">★ ${p.rating.toFixed(1)} (${p.reviews} تقييم)</span>
+              <span>${escapeHtml(p.origin)}</span>
+              <span class="product-rating">★ ${ratingVal} (${reviewsVal} تقييم)</span>
             </div>
-            <h4 style="margin:0 0 8px;font-size:21px;font-weight:800;">${p.title}</h4>
-            <p style="margin:0 0 12px;font-size:14px;color:var(--ink-secondary);">${p.fullDesc}</p>
+            <h4 style="margin:0 0 8px;font-size:21px;font-weight:800;">${escapeHtml(p.title)}</h4>
+            <p style="margin:0 0 12px;font-size:14px;color:var(--ink-secondary);">${escapeHtml(p.fullDesc || p.shortDesc)}</p>
             <div class="variant-row">
-              ${p.variants.map(item => `
-                <button type="button" class="variant-pill ${item.id === v.id ? 'active' : ''}" data-qv-vid="${item.id}">${item.label}</button>
+              ${(p.variants || []).map(item => `
+                <button type="button" class="variant-pill ${item.id === v.id ? 'active' : ''}" data-qv-vid="${escapeHtml(item.id)}">${escapeHtml(item.label)}</button>
               `).join('')}
             </div>
             <ul class="detail-list">
-              ${p.specs.map(([k, val]) => `<li><strong>${k}:</strong> ${val}</li>`).join('')}
+              ${(p.specs || []).map(([k, val]) => `<li><strong>${escapeHtml(k)}:</strong> ${escapeHtml(val)}</li>`).join('')}
             </ul>
             <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
               <div class="price-block">
                 <span class="price-current" style="font-size:24px;">${fmt(v.price)}</span>
-                <span class="price-currency">${STORE_CONFIG.currency}</span>
+                <span class="price-currency">${escapeHtml(STORE_CONFIG.currency)}</span>
               </div>
-              <button type="button" class="btn btn-primary" id="qv-add-btn">أضف للسلة — ${v.label}</button>
+              <button type="button" class="btn btn-primary" id="qv-add-btn">أضف للسلة — ${escapeHtml(v.label)}</button>
             </div>
           </div>
         </div>
@@ -933,10 +962,11 @@
       e.preventDefault();
       const input = document.getElementById('promo-input');
       const code = (input?.value || '').trim().toUpperCase();
-      if (code === STORE_CONFIG.promoCode) {
+      const expected = String(STORE_CONFIG.promoCode || '').trim().toUpperCase();
+      if (expected && code === expected) {
         appliedPromo = true;
         renderCart();
-        showToast('تم تفعيل كود الخصم: −10%!');
+        showToast(`تم تفعيل كود الخصم: −${Math.round(STORE_CONFIG.promoDiscountRate * 100)}%!`);
       } else {
         showToast(`كود غير صالح. جرّب: ${STORE_CONFIG.promoCode}`);
       }
@@ -961,12 +991,100 @@
     });
   }
 
+  function applyStoreConfig() {
+    const pct = Math.round((STORE_CONFIG.promoDiscountRate || 0) * 100);
+    const setText = (id, txt) => {
+      const el = document.getElementById(id);
+      if (el && txt !== undefined && txt !== null) el.textContent = txt;
+    };
+    setText('ann-threshold', `${STORE_CONFIG.freeShippingThreshold} ${STORE_CONFIG.currency}`);
+    setText('ann-discount', `${pct}%`);
+    setText('ann-promo', STORE_CONFIG.promoCode);
+    setText('brand-name', STORE_CONFIG.brandName);
+    setText('brand-sub', STORE_CONFIG.brandSubtitle || 'زعفران حر 100%');
+    setText('trust-free-shipping', `مجاني ابتداءً من ${STORE_CONFIG.freeShippingThreshold} ${STORE_CONFIG.currency}`);
+    setText('footer-brand-name', STORE_CONFIG.brandName);
+    setText('footer-copy-brand', STORE_CONFIG.brandName);
+    setText('footer-free-shipping', `توصيل مجاني فوق ${STORE_CONFIG.freeShippingThreshold} ${STORE_CONFIG.currency}`);
+    if (STORE_CONFIG.location) setText('footer-location', `الموقع: ${STORE_CONFIG.location}`);
+    if (STORE_CONFIG.whatsappNumber) {
+      const cleanWa = String(STORE_CONFIG.whatsappNumber).replace(/[^\d]/g, '');
+      setText('footer-whatsapp', `واتساب: +${cleanWa}`);
+    }
+    if (STORE_CONFIG.email) setText('footer-email', STORE_CONFIG.email);
+
+    const promoInput = document.getElementById('promo-input');
+    if (promoInput) promoInput.placeholder = `كود الخصم (${STORE_CONFIG.promoCode})`;
+  }
+
+  function syncSelectedVariants() {
+    PRODUCTS.forEach(p => {
+      if (!p.variants || p.variants.length === 0) return;
+      const cur = selectedVariants[p.id];
+      if (!cur || !p.variants.some(v => v.id === cur)) {
+        selectedVariants[p.id] = p.variants[0].id;
+      }
+    });
+  }
+
+  function applyLoadedData(data) {
+    if (!data || typeof data !== 'object') return;
+    if (data.config && typeof data.config === 'object') {
+      STORE_CONFIG = { ...STORE_CONFIG, ...data.config };
+    }
+    if (Array.isArray(data.products) && data.products.length > 0) {
+      PRODUCTS = data.products;
+    }
+    syncSelectedVariants();
+    applyStoreConfig();
+    renderProducts();
+    renderCart();
+  }
+
+  function showPreviewBanner() {
+    if (document.getElementById('admin-preview-banner')) return;
+    const bar = document.createElement('div');
+    bar.id = 'admin-preview-banner';
+    bar.style.cssText = 'background:#2D6247;color:#fff;padding:10px 16px;text-align:center;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;';
+    bar.innerHTML = `
+      <span><strong>وضع المعاينة:</strong> كتشوف دابا التعديلات لي درتي فـ لوحة الإدارة (مزال ما تنشراتش للزبناء).</span>
+      <a href="admin.html" style="background:#fff;color:#1F1916;padding:4px 12px;border-radius:999px;font-weight:700;font-size:12.5px;">الرجوع للوحة الإدارة</a>
+    `;
+    document.body.prepend(bar);
+  }
+
+  async function loadStoreData() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('preview') === '1') {
+      try {
+        const draft = localStorage.getItem('taliouine_admin_draft_v1');
+        if (draft) {
+          applyLoadedData(JSON.parse(draft));
+          showPreviewBanner();
+          return;
+        }
+      } catch (e) {}
+    }
+
+    try {
+      const res = await fetch(`store-data.json?v=${Date.now()}`, { cache: 'no-store' });
+      if (res.ok) {
+        const json = await res.json();
+        applyLoadedData(json);
+      }
+    } catch (e) {
+      // Fallback gracefully to embedded defaults (e.g. file:// mode)
+    }
+  }
+
   // Initialize
   hydrateStaticImages();
+  applyStoreConfig();
   renderProducts();
   renderAuthSection();
   renderRecipes();
   renderReviews();
   renderCart();
   bindEvents();
+  loadStoreData();
 })();

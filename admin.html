@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة إدارة المتجر | ذهب تالوين</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <header class="admin-header">
+    <div class="container admin-header-inner">
+      <div class="admin-title-group">
+        <a href="index.html" class="brand" aria-label="ذهب تالوين">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 21c0-5-4-9-9-9 5 0 9-4 9-9 0 5 4 9 9 9-5 0-9 4-9 9z"/>
+              <circle cx="12" cy="12" r="2.2" fill="#E7BF71" stroke="none"/>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">ذهب تالوين</span>
+            <span class="brand-sub">إدارة المنتجات والأثمنة</span>
+          </span>
+        </a>
+        <span class="admin-badge">لوحة التحكم البسيطة</span>
+      </div>
+
+      <div class="admin-header-actions">
+        <a href="index.html?preview=1" target="_blank" class="btn btn-secondary btn-sm" id="preview-link-btn">معاينة المتجر</a>
+        <a href="index.html" class="btn btn-secondary btn-sm">الرجوع للموقع</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container admin-main">
+    <!-- Publish & Save Bar -->
+    <section class="publish-bar" id="publish-bar">
+      <div class="publish-status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <div>
+          <div class="publish-status-title" id="publish-status-title">جاري تحميل بيانات المتجر...</div>
+          <div class="publish-status-sub" id="publish-status-sub">عدل الأثمنة أو المنتجات بكل سهولة، ومن بعد اضغط على "نشر التعديلات".</div>
+        </div>
+      </div>
+      <div class="publish-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="open-publish-btn">نشر التعديلات على الموقع</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="download-json-btn">تحميل ملف البيانات (JSON)</button>
+        <button type="button" class="btn btn-danger-outline btn-sm" id="reset-draft-btn">تراجع عن التعديلات</button>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <div class="admin-tabs" role="tablist">
+      <button type="button" class="admin-tab active" data-admin-tab="products">المنتجات والأثمنة</button>
+      <button type="button" class="admin-tab" data-admin-tab="settings">إعدادات المتجر (واتساب والتوصيل)</button>
+      <button type="button" class="admin-tab" data-admin-tab="github">ربط النشر التلقائي (GitHub)</button>
+    </div>
+
+    <!-- Tab 1: Products & Prices -->
+    <section id="tab-products">
+      <div class="admin-toolbar">
+        <div class="admin-toolbar-filters">
+          <input type="search" id="admin-search" class="admin-input" placeholder="ابحث عن منتج..." aria-label="ابحث عن منتج" style="min-width:220px;" />
+          <select id="admin-cat-filter" class="admin-select" aria-label="تصفية حسب التصنيف">
+            <option value="all">جميع التصنيفات</option>
+            <option value="threads">خيوط زعفران</option>
+            <option value="gifts">علب هدايا</option>
+            <option value="derived">منتجات مشتقة</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="add-product-btn">+ إضافة منتج جديد</button>
+      </div>
+
+      <div class="admin-products-list" id="admin-products-list"></div>
+    </section>
+
+    <!-- Tab 2: Store Settings -->
+    <section id="tab-settings" style="display:none;">
+      <div class="admin-card">
+        <h2>معلومات المتجر والتوصيل والواتساب</h2>
+        <p class="admin-card-sub">أي تغيير هنا كيتبدل تلقائياً فـ الهيدر، السلة، الفوتر، ورسالة الطلب عبر واتساب.</p>
+        <div class="settings-grid">
+          <div class="form-field">
+            <label for="cfg-brandName">اسم المتجر</label>
+            <input id="cfg-brandName" type="text" class="admin-input" />
+          </div>
+          <div class="form-field">
+            <label for="cfg-brandSubtitle">العبارة تحت الاسم</label>
+            <input id="cfg-brandSubtitle" type="text" class="admin-input" />
+          </div>
+          <div class="form-field">
+            <label for="cfg-whatsappNumber">رقم الواتساب للطلبات (بصيغة دولية بدون +)</label>
+            <input id="cfg-whatsappNumber" type="text" dir="ltr" class="admin-input" placeholder="212612345678" />
+            <span class="form-hint">مثال: 212612345678</span>
+          </div>
+          <div class="form-field">
+            <label for="cfg-email">البريد الإلكتروني</label>
+            <input id="cfg-email" type="email" dir="ltr" class="admin-input" />
+          </div>
+          <div class="form-field">
+            <label for="cfg-location">الموقع / المدينة</label>
+            <input id="cfg-location" type="text" class="admin-input" />
+          </div>
+          <div class="form-field">
+            <label for="cfg-currency">العملة</label>
+            <input id="cfg-currency" type="text" class="admin-input" />
+          </div>
+          <div class="form-field">
+            <label for="cfg-shippingFee">سعر التوصيل العادي</label>
+            <input id="cfg-shippingFee" type="number" min="0" class="admin-input" />
+          </div>
+          <div class="form-field">
+            <label for="cfg-freeShippingThreshold">التوصيل المجاني ابتداءً من</label>
+            <input id="cfg-freeShippingThreshold" type="number" min="0" class="admin-input" />
+          </div>
+          <div class="form-field">
+            <label for="cfg-promoCode">كود الخصم</label>
+            <input id="cfg-promoCode" type="text" dir="ltr" class="admin-input" />
+          </div>
+          <div class="form-field">
+            <label for="cfg-promoDiscountPct">نسبة الخصم (%)</label>
+            <input id="cfg-promoDiscountPct" type="number" min="0" max="90" class="admin-input" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: GitHub Auto-Publish Setup -->
+    <section id="tab-github" style="display:none;">
+      <div class="admin-card">
+        <h2>النشر المباشر على موقعك في GitHub Pages</h2>
+        <p class="admin-card-sub">باش أي تعديل درتيه هنا يبان لجميع الزبناء مباشرة على الإنترنت، تقدر تربط هاد الصفحة بحسابك في GitHub مرة وحدة فقط.</p>
+        <div class="settings-grid">
+          <div class="form-field">
+            <label for="gh-owner">صاحب المستودع (GitHub Username)</label>
+            <input id="gh-owner" type="text" dir="ltr" class="admin-input" value="jamalaithadouu-rgb" />
+          </div>
+          <div class="form-field">
+            <label for="gh-repo">اسم المستودع (Repository)</label>
+            <input id="gh-repo" type="text" dir="ltr" class="admin-input" value="saffron-store" />
+          </div>
+          <div class="form-field">
+            <label for="gh-branch">الفرع (Branch)</label>
+            <input id="gh-branch" type="text" dir="ltr" class="admin-input" value="main" />
+          </div>
+          <div class="form-field">
+            <label for="gh-token">مفتاح GitHub الشخصي (Fine-grained Token)</label>
+            <input id="gh-token" type="password" dir="ltr" class="admin-input" placeholder="github_pat_..." />
+            <span class="form-hint">كيتحفظ غير فـ المتصفح ديالك وما كيتنشرش للعموم نهائياً.</span>
+          </div>
+        </div>
+        <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="btn btn-primary btn-sm" id="save-gh-btn">حفظ إعدادات GitHub</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="test-gh-btn">اختبار الاتصال</button>
+          <button type="button" class="btn btn-danger-outline btn-sm" id="clear-gh-btn">مسح التوكن من المتصفح</button>
+        </div>
+      </div>
+
+      <div class="admin-card">
+        <h3>كيفاش تجيب مفتاح GitHub (فـ دقيقة وحدة)؟</h3>
+        <ol class="guide-steps">
+          <li>افتح <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="color:var(--crimson);text-decoration:underline;font-weight:700;">صفحة إنشاء Token في GitHub</a>.</li>
+          <li>فـ <strong>Repository access</strong> اختار <strong>Only select repositories</strong> وحدد <code>saffron-store</code>.</li>
+          <li>فـ <strong>Permissions → Repository permissions</strong> بدّل <strong>Contents</strong> إلى <strong>Read and write</strong>.</li>
+          <li>اضغط <strong>Generate token</strong> ونسخ الكود وحطو الفوق فـ خانة المفتاح. من بعد غتولي تنشر أي تغيير بضغطة زر وحدة!</li>
+        </ol>
+        <p style="margin-top:14px;font-size:13px;color:var(--muted);">
+          <strong>ملاحظة:</strong> إلا ما بغيتيش تستعمل التوكن، تقدر ديما تضغط على <strong>"تحميل ملف البيانات (JSON)"</strong> وترفع ملف <code>store-data.json</code> يدوياً فـ GitHub.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Backdrop -->
+  <div class="backdrop" id="admin-backdrop"></div>
+
+  <!-- Full Product Edit Modal -->
+  <div class="modal-wrap" id="edit-product-modal" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <h3 id="edit-modal-title">تعديل تفاصيل المنتج</h3>
+        <button type="button" class="close-btn" data-close-admin-modal aria-label="إغلاق">×</button>
+      </div>
+      <div class="modal-body" id="edit-product-body"></div>
+    </div>
+  </div>
+
+  <!-- Publish Modal -->
+  <div class="modal-wrap" id="publish-modal" role="dialog" aria-modal="true" aria-labelledby="publish-modal-title">
+    <div class="modal-card narrow">
+      <div class="modal-header">
+        <h3 id="publish-modal-title">نشر التعديلات على المتجر</h3>
+        <button type="button" class="close-btn" data-close-admin-modal aria-label="إغلاق">×</button>
+      </div>
+      <div class="modal-body" id="publish-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="admin.js"></script>
+</body>
+</html>
