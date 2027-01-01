@@ -47,7 +47,7 @@
     },
     {
       "id": "prod-myd9g3oa",
-      "visible": true,
+      "visible": false,
       "title": "زعفران تالوين الحر — فئة نغين (نسخة)",
       "category": "threads",
       "categoryLabel": "خيوط زعفران",
@@ -110,7 +110,7 @@
     },
     {
       "id": "negin-taliouine",
-      "visible": true,
+      "visible": false,
       "title": "زعفران تالوين الحر — فئة نغين",
       "category": "threads",
       "categoryLabel": "خيوط زعفران",
@@ -173,7 +173,7 @@
     },
     {
       "id": "sargol-royal",
-      "visible": true,
+      "visible": false,
       "title": "زعفران سرغول ملكي (أطراف حمراء)",
       "category": "threads",
       "categoryLabel": "خيوط زعفران",
@@ -226,7 +226,7 @@
     },
     {
       "id": "royal-gift-box",
-      "visible": true,
+      "visible": false,
       "title": "علبة هدايا ملكية خشبية",
       "category": "gifts",
       "categoryLabel": "علب هدايا",
@@ -273,7 +273,7 @@
     },
     {
       "id": "saffron-honey",
-      "visible": true,
+      "visible": false,
       "title": "عسل الزعفران الجبلي الحر",
       "category": "derived",
       "categoryLabel": "منتجات مشتقة",
@@ -320,7 +320,7 @@
     },
     {
       "id": "saffron-mint-tea",
-      "visible": true,
+      "visible": false,
       "title": "شاي أخضر بالزعفران والنعناع اليابس",
       "category": "derived",
       "categoryLabel": "منتجات مشتقة",
